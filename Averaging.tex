@@ -1,0 +1,638 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=.96in,bottom=1in,left=1.04in,right=1.04in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Averaging and error bounds for four-type strictly non-Volterra quadratic stochastic operators},pdfauthor={Yitzchak Shmalo},pdfsubject={Fixed points and discrete dynamics}}
+\pagestyle{myheadings}
+\markright{\footnotesize\textsc{Yitzchak Shmalo}\hfill Averaging in four types\hspace{16pt}}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\parindent}{14pt}
+\setlength{\parskip}{1.2pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\raggedbottom
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert #1\rVert_1}
+\newcommand{\op}[1]{\lVert #1\rVert_{1\to1}}
+\newcommand{\pf}{\par\smallskip\noindent\textit{Proof.}\enspace}
+\newcommand{\done}{\unskip\nobreak\hfill\(\square\)\par\smallskip}
+\newcommand{\segbar}[1]{\rule{#1pt}{5pt}}
+\newcommand{\figtext}[2]{\par\smallskip\parbox{.94\linewidth}{\small\textit{Figure #1.} #2}\par}
+\newcommand{\ats}[2]{\hyperref[#1]{#2}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Averaging and error bounds for four-type\\
+strictly non-Volterra quadratic stochastic operators}
+\author{Yitzchak Shmalo}
+\date{18 December 2026}
+\makeatletter
+\renewcommand{\maketitle}{%
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\@title\par}
+\medskip
+{\large\@author\par}
+\smallskip
+{\small Einstein Institute of Mathematics and the Rachel and Selim Benin\\
+School of Computer Science and Engineering\\
+The Hebrew University of Jerusalem, Jerusalem, Israel\par}
+\smallskip
+{\small\@date\par}
+\end{center}}
+\makeatother
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A quadratic stochastic operator on four types has a unique fixed point if neither parent can transmit its own type. Direct iteration can have a two-cycle. Retaining three fifths of the current distribution at each update gives global convergence, with sharp uniform one-step factor $23/25$ once all coordinates are at most $2/5$. Comparison with the fixed point gives convergence for every update fraction below $1/(2-c^2)$, where $c=(3-\sqrt5)/2$. The distance in $\ell^1$ to the fixed point is bounded throughout the simplex by four times the residual. This gives an exact rational certificate and a polynomial-time approximation algorithm for rational coefficients. The fixed point depends analytically on the coefficients, including at boundary parameters, and the associated differential equation has a globally exponentially stable equilibrium.
+\end{abstract}
+
+\section{Introduction}\label{s:start}
+Use the norm $\norm z=\sum_i |z_i|$. Write $e_i$ for a coordinate vector. Let $\Delta=\{x\in\R^4:x_i\ge0,\ \sum_i x_i=1\}$. In a population with type frequencies $x$, draw two parents independently. If their types are $i,j$, let $P_{ij,k}$ be the probability that the offspring has type $k$. Throughout, the array is \emph{admissible} in the sense that
+\begin{equation}\label{coef}
+   P_{ij,k}=P_{ji,k}\ge0,\qquad
+   \sum_{k=1}^4 P_{ij,k}=1,\qquad P_{ij,i}=P_{ij,j}=0 .
+\end{equation}
+The quadratic stochastic operator
+\begin{equation}\label{map}
+    V_k(x)=\sum_{i,j=1}^4 P_{ij,k}x_i x_j,\qquad 1\le k\le4,
+\end{equation}
+is then called strictly non-Volterra. The parents are ordered in the sum. There is no assumption of symmetry under relabeling the types, or of positivity of all allowed outputs.
+
+Zhamilov and Rozikov~\cite{ZR} proved uniqueness and non-attractiveness of the fixed point for three types. Ganikhodzhaev and Rozikov~\cite[Problem 11]{GR} asked whether the three-type conclusions extend to higher dimensions. Jamilov~\cite{Jam} studied a symmetric family on the three-dimensional simplex, obtaining uniqueness, an attraction criterion and examples with periodic behavior.
+
+Shmalo~\cite{Sh} proved that every four-type rule has a unique fixed point $p$ and gave examples with several fixed points in five types. The earlier proof in Section 6 of~\cite{Sh} compares two hypothetical fixed points. It uses the coordinate cap at both endpoints to rule out a nonzero difference. A residual bound requires a comparison with an arbitrary point. Its coordinates may exceed the fixed-point bound, and the direct orbit can cycle even on two vertices. We obtain a certified iteration by controlling all output cuts after averaging, and an error bound by controlling the two largest midpoint coordinates. A \ats{not-table}{table of notation} gives links to the definitions.
+
+
+\subsection{Why a global contraction test fails}\label{s:why}
+Fasino and Tudisco~\cite{FT} proved that a tensor ergodicity coefficient gives the best $\ell^1$ Lipschitz constant of the full quadratic map. Their Theorems 6.1 and 6.4 give convergence of the power iteration and stability under perturbations when the coefficient is below one. For every $V$ in \eqref{map} this coefficient is at least one. Indeed, fix distinct $i,j$ and choose $k$ with $P_{ij,k}\ge 1/2$. There are only two allowed outputs. The derivative of the $k$th coordinate at $e_i$ in direction $e_j-e_k$ equals
+\[
+     2(P_{ij,k}-P_{ik,k})=2P_{ij,k}\ge1.
+\]
+Compare $(1-u)e_i+ue_j$ with $(1-u)e_i+ue_k$ as $u\downarrow0$. The input distance is $2u$ and the output distance is at least twice the absolute difference of the $k$th coordinates, proving the assertion.
+
+The idea is to average and to apply a contraction estimate only after a bound on the coordinates takes effect. Write
+\[
+  T_\lambda=(1-\lambda)I+\lambda V,\qquad
+  K_q=\{x\in\Delta:\max_i x_i\le q\},\qquad c=(3-\sqrt5)/2 .
+\]
+The two-pair inequality in \cite[Section 6]{Sh} bounds the change of mass across a cut separating two pairs of types. Applying it to column differences of the averaged derivative gives
+\begin{equation}\label{intro-bound}
+  \norm{T_\lambda x-T_\lambda y}\le(1-\lambda+2\lambda q)\norm{x-y}
+  \quad(x,y\in K_q,\ c\le q<1/2,\ 0<\lambda\le q).
+\end{equation}
+The constant is best possible uniformly in the rule. For $\lambda=q=2/5$ every starting point enters the cap in three updates. A second use of the same cuts at the midpoint of $x$ and $p$ gives the global residual estimate, even before entry.
+
+
+\subsection{A rule for which direct iteration cycles}\label{s:cycle}
+Let $\pi=(1\,2)(3\,4)$. Two equal parents of type $i$ produce $\pi(i)$ with probability one. Two distinct parents choose between the two allowed outputs with equal probabilities. Write $a=x_1-x_2$, $b=x_3-x_4$ and $s=x_1+x_2$. For example,
+\[
+ V_1=x_2^2+x_2(x_3+x_4)+x_3 x_4,\quad
+ V_2=x_1^2+x_1(x_3+x_4)+x_3 x_4 .
+\]
+Subtracting and adding these equations, and using the same formulas for the other pair, gives
+\[
+   V:\ (a,b,s)\longmapsto(-a,-b,(1+a^2-b^2)/2).
+\]
+Thus $V^3=V$. After the first step every orbit is fixed or has period two. The fixed point is the uniform distribution. For $T=T_{2/5}$ the two differences instead acquire the factor $1/5$, and the total of the first pair satisfies
+\[
+  s_{n+1}-\tfrac12=\tfrac35(s_n-\tfrac12)+\tfrac15(a_n^2-b_n^2).
+\]
+Starting at $e_1$, the exact solution for the first coordinate is
+\begin{equation}\label{eq:cycle}
+  (T^n e_1)_1=\tfrac14+\tfrac37(3/5)^n-\tfrac5{28}(1/25)^n
+                         +\tfrac12(1/5)^n .
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{@{}crp{113pt}rp{113pt}@{}}
+$n$ & \multicolumn{2}{c}{$(V^n e_1)_1$} &\multicolumn{2}{c}{$(T^n e_1)_1$}\\
+0 & 1 &\segbar{110} &1.0000& \segbar{110}\\
+1 & 0 &             &0.6000& \segbar{66}\\
+2 & 1 &\segbar{110} &0.4240& \segbar{46.64}\\
+3 & 0 &             &0.3466& \segbar{38.122}\\
+4 & 1 &\segbar{110} &0.3063& \segbar{33.698}\\
+5 & 0 &             &0.2835& \segbar{31.183}\\
+6 & 1 &\segbar{110} &0.2700& \segbar{29.703}\\
+$p_1$ & $1/4$&\segbar{27.5}&0.2500&\segbar{27.5}
+\end{tabular}
+\figtext{1}{The first type under the paired rule, starting at $e_1$. Bar length is its probability on the same scale in both columns. The last row marks the fixed point. The right column uses \eqref{eq:cycle}, rounded to four decimals.}
+\end{figure}
+
+
+\section{The sharp uniform contraction factor}\label{s:contract}
+Let $E=\{z\in\R^4:\sum_i z_i=0\}$. Write $\one_G$ for the indicator of a subset of the four types. Define
+\[
+  A(m)_{rj}=\sum_b m_bP_{bj,r}\qquad(m\in\Delta).
+\]
+This matrix has nonnegative entries, unit column sums and zero diagonal. Symmetry between the parents gives the polarization identity
+\begin{equation}\label{polar}
+   V(x)-V(y)=2A(m)(x-y),\qquad m=(x+y)/2 .
+\end{equation}
+Indeed $x_i x_j-y_i y_j=m_i(x_j-y_j)+m_j(x_i-y_i)$. A further consequence of exclusion is the coordinate estimate of \cite[Section 6]{Sh},
+\begin{equation}\label{cap}
+    V_i(x)\le\sum_{a,b\ne i}x_ax_b=(1-x_i)^2 .
+\end{equation}
+Thus every fixed point satisfies $p_i\le c$, the smaller root of $(1-s)^2=s$. This bound is attained if every pair avoiding type $1$ produces type $1$.
+
+\subsection{From transfers to all cuts}
+For a nonzero $z\in E$ put $h=\norm z/2$. Each unit of positive mass can be paired with a unit of negative mass. In particular
+\begin{equation}\label{transfer-form}
+ z=h\!\sum_{z_i>0,\ z_j<0}\theta_{ij}(e_i-e_j),\qquad
+ \theta_{ij}=z_i(-z_j)/h^2 .
+\end{equation}
+The weights sum to one and the total weight incident to index $i$ is $|z_i|/h$. Any matrix $B$ with constant column sum preserves $E$. Formula \eqref{transfer-form} and the identity $\norm w/2=\max_G\one_G^{\top} w$ for $w\in E$ give the column variation formula
+\begin{equation}\label{cut}
+ \op{B|_E}=\max_{i,j}\tfrac12\norm{B(e_i-e_j)}
+          =\max_{G,i,j}\one_G^{\top} B(e_i-e_j).
+\end{equation}
+The reverse bound in the first equality follows by using the transfers as test vectors.
+
+For clarity, the pair inequality of \cite[Section 6]{Sh} takes the following form in this notation. For $G=\{i,k\}$ with complement $\{j,\ell\}$, write $p_{uv}=\sum_{r\in G}P_{uv,r}$. Exclusion forces $p_{ki}=0$ and $p_{\ell j}=1$. Thus
+\begin{align}
+ \one_G^{\top} A(m)(e_i-e_j)
+ &=m_i(p_{ii}-p_{ij})+m_j(p_{ij}-p_{jj})
+        -m_k p_{kj}+m_\ell(p_{\ell i}-1)\notag\\
+ &\le m_i(1-p_{ij})+m_jp_{ij}\le\max(m_i,m_j).\label{pair}
+\end{align}
+The two forced rows are essential. The same partition argument has no such pair of forced rows when one side contains three types and the other two.
+
+\begin{theorem}\label{t:contract}
+Fix $c\le q<1/2$ and $0<\lambda\le q$. Each admissible $T_\lambda$ maps $K_q$ into itself. The supremum over all admissible rules of its $\ell^1$ Lipschitz constant on $K_q$ is exactly
+\[
+                 L(q,\lambda)=1-\lambda+2\lambda q<1 .
+\]
+On $\Delta$ the corresponding supremum is $1+\lambda$ for every $0<\lambda\le1$.
+\end{theorem}
+\pf
+By \eqref{cap} an input coordinate $s$ gives an output coordinate at most
+\[
+   f_\lambda(s)=(1-\lambda)s+\lambda(1-s)^2 .
+\]
+Its maximum on $[0,q]$ occurs at an endpoint by convexity. The two values are at most $q$ since $\lambda\le q$ and $(1-q)^2\le q$.
+
+For $x,y\in K_q$, \eqref{polar} gives the matrix
+\[
+   B(m)=(1-\lambda)I+2\lambda A(m),\qquad
+   T_\lambda x-T_\lambda y=B(m)(x-y).
+\]
+The column sum is $1+\lambda$. Consider \eqref{cut}. If $i,j$ lie on the same side of $G$, the identity term vanishes and the bound is $2\lambda$. If $i\notin G$ and $j\in G$ the bound is $3\lambda-1\le2\lambda$. For $i\in G$ and $j\notin G$ the $A$ contribution before scaling is $-A_{ij}$ when $|G|=1$ and $-A_{ji}$ when $|G|=3$. Both give at most $1-\lambda$. For $|G|=2$, \eqref{pair} gives $L(q,\lambda)$. This last bound dominates because
+\[
+     L(q,\lambda)-2\lambda=1-\lambda(3-2q)
+       \ge (1-q)(1-2q)>0 .
+\]
+On the whole simplex, column nonnegativity and the column sum give $1+\lambda$.
+
+To see sharpness take $G=\{1,3\}$ and the following deterministic outputs. The entry in the last row specifies the type produced with probability one.
+\begin{center}
+\begin{tabular}{c|cccccccccc}
+Parents &11&12&13&14&22&23&24&33&34&44\\ \hline
+Output  & 3& 4& 2& 3& 4& 4& 1& 1& 1& 1
+\end{tabular}
+\end{center}
+For the transfer $e_1-e_2$, \eqref{pair} has left side $m_1$, since $p_{11}=p_{41}=1$ and $p_{12}=p_{22}=p_{32}=0$. Take $m=(u,v,v,v)$ with $v=(1-u)/3$, $1/4<u<q$, and $x,y=m\pm\delta(e_1-e_2)$ with $\delta>0$ sufficiently small. The selected cut alone yields a ratio of at least $1-\lambda+2\lambda u$. Let $u\uparrow q$ for the cap, and $u\uparrow1$ for the full simplex. \done
+
+\begin{corollary}\label{c:global}
+Every admissible rule has one fixed point $p$. For every $x_0\in\Delta$, $x_{n+1}=T_{2/5}x_n$ satisfies
+\[
+     x_n\in K_{2/5},\qquad \norm{x_n-p}\le2(23/25)^{n-3}\qquad(n\ge3).
+\]
+\end{corollary}
+\pf
+The cap is a nonempty complete metric space. The contraction theorem gives a unique fixed point there, and \eqref{cap} puts every fixed point in $K_c$. The fixed points of $T_\lambda$ and $V$ coincide. For the entrance bound use $f_{2/5}(s)=(2-s+2s^2)/5$ at the two endpoints of each successive interval. The bounds are shown in Figure 2. The diameter of $\Delta$ is two. \done
+
+\begin{figure}[htbp]
+\centering
+\[
+  \boxed{\Delta}
+  \xrightarrow{\ T\ }\boxed{K_{3/5}}
+  \xrightarrow{\ T\ }\boxed{K_{53/125}}
+  \xrightarrow{\ T\ }\boxed{K_{2/5}}
+  \xrightarrow{\ T\ }\boxed{K_{2/5}}
+\]
+\figtext{2}{Successive inclusions for $T=3I/5+2V/5$. Each arrow follows from the larger of $f_{2/5}(0)$ and $f_{2/5}$ at the previous upper endpoint. The third update uses $f_{2/5}(53/125)=30243/78125<2/5$. The last arrow is a contraction by $23/25$.}
+\end{figure}
+
+For a point already in $K_q$, the triangle inequality and \eqref{intro-bound} give
+\begin{equation}\label{local}
+  \norm{x-p}\le\frac{\norm{x-V(x)}}{1-2q}.
+\end{equation}
+Indeed $\norm{x-T_\lambda x}=\lambda\norm{x-V(x)}$. Uniform invariance requires $\lambda\le q$ for $q\ge c$. Indeed the rule attaining \eqref{cap} in coordinate 1 sends $(0,1/3,1/3,1/3)$ to a point with averaged first coordinate $\lambda$. For $1/4\le q<c$ the same rule increases the first coordinate at $(q,(1-q)/3,(1-q)/3,(1-q)/3)$. The optimal uniform factor in the displayed parameter range of Theorem~\ref{t:contract} occurs at $\lambda=q=c$, because $1-q+2q^2$ increases for $q>1/4$. A rational step is convenient for exact computation.
+
+
+
+\subsection{Comparison with the fixed point for larger steps}\label{s:larger}
+The comparison with an arbitrary second orbit loses a constraint. When the second orbit is fixed, each entry of $A(p)$ has a uniform upper bound strictly below one.
+
+\begin{lemma}\label{l:entry}
+For an admissible rule and its fixed point $p$, every entry of $A(p)$ is at most $1-c^2$.
+\end{lemma}
+\pf
+Take distinct $i,j$, and write $b=1-A_{ij}(p)$. Exclusion gives $p_i\le b$. Let $a=1-2c$, so that $p_i+p_j\ge a$ by the cap on the other two coordinates. If $b\ge c^2$ we are done. Otherwise $p_j\ge a-b>0$. Retain in $V_i(p)$ just the parent pairs containing $j$, counting $(j,j)$ once. By symmetry,
+\[
+ b\ge p_i\ge 2p_j A_{ij}(p)-p_j^2P_{jj,i}
+      \ge p_j(2-2b-p_j)\ge(a-b)(2-a-b).
+\]
+The last step uses $p_j\le c<1-b$ and monotonicity on that interval. Thus $3b-b^2\ge a(2-a)=3c^2-c^4$, where the equality uses $c^2=3c-1$. This contradicts $0\le b<c^2$. The diagonal is zero. \done
+
+\begin{theorem}\label{t:larger}
+For every admissible rule and every
+\[
+       0<\lambda<\lambda_0=\frac1{2-c^2}=0.53934\ldots ,
+\]
+iteration of $T_\lambda$ converges to $p$ from all of $\Delta$. More precisely, set $q_0=\max(1/2,\lambda)$. After at most $\lceil 2/\lambda\rceil$ steps the iterates remain in $K_{q_0}$, and there
+\begin{equation}\label{eq:distance}
+ \norm{T_\lambda x-p}\le
+ \max\{\lambda(2-c^2),\,1-\lambda(1-q_0-c)\}\norm{x-p}.
+\end{equation}
+\end{theorem}
+\pf
+The endpoint argument for $f_\lambda$ gives invariance of $K_{q_0}$. While a coordinate $s$ is greater than $q_0$, it decreases by at least $\lambda(s-(1-s)^2)\ge\lambda/4$. This proves the entrance bound. For $\lambda\ge1/2$, the maximum of $f_\lambda$ on the whole unit interval is $\lambda$, so one step suffices.
+
+Use $m=(x+p)/2$. Then $\max_i m_i\le(q_0+c)/2$ and every entry of $A(m)$ is at most $1-c^2/2$ by Lemma~\ref{l:entry}. In \eqref{cut}, if $i,j$ are on the same side of the cut, the absolute difference for $A(m)$ is at most its largest entry. For a singleton or its complement this is a difference of two entries in a row. For a pair containing $i,j$, it is $|A_{ji}-A_{ij}|$ by the zero diagonal. The complementary pair gives the same absolute value. The bound for the averaged matrix on these cuts is therefore $\lambda(2-c^2)$.
+
+The reverse cut bound $3\lambda-1$ is smaller, since $\lambda(1+c^2)<1$. The forward cuts give at most $1-\lambda+\lambda(q_0+c)$ as in Theorem~\ref{t:contract}. Both factors are below one since $\lambda<\lambda_0$ and $\lambda_0<1-c$. \done
+
+\section{An error bound on the whole simplex}\label{s:global}
+For any point $x\in\Delta$, the residual $V(x)-x$ is computable without knowing $p$. A direct contraction estimate on $K_{2/5}$ bounds the error by five times its norm. The next estimate uses the signs of $x-p$ and makes no restriction on $x$.
+
+\begin{theorem}\label{t:global}
+For the fixed point $p$ of any admissible four-type operator and all $x\in\Delta$,
+\[
+   \norm{x-p}\le 4\norm{x-V(x)}.
+\]
+\end{theorem}
+\pf
+Write $z=x-p$, $m=(x+p)/2$, $h=\norm z/2$ and $r=\norm{x-V(x)}/2$. Suppose that $r<h/4$. In particular $h>0$. The sum of $x_i-V_i(x)$ on any set of indices has absolute value at most $r$.
+
+\paragraph{Both signs must split.}
+If $z_i$ were the only positive coordinate, $V_i(x)\le V_i(p)$ by exclusion and nonnegativity. This would give $h=z_i\le r$. Reversing the inequalities treats a single negative coordinate. Thus two coordinates are positive and two negative. Within either pair let $i,k$ be the two indices and set $a_i=|z_i|/h$, so $a_i+a_k=1$. In the signed $i$th coordinate of $2A(m)z$ only $k$ can contribute positively. Since $A_{ik}(m)\le1-m_i$,
+\[
+   a_i\le r/h+2(1-m_i)(1-a_i).
+\]
+Consequently $1/4<a_i<3/4$ for every $i$, and $a_i<2/3$ whenever $m_i\ge3/8$.
+
+\paragraph{How large can the midpoint be?}
+Since $r<h/4\le1/4$ and $x_i-(1-x_i)^2\le r$, we have $x_i<1/2$. For $x_i>c$, writing $d=(3+\sqrt5)/2$, we get
+\[
+ x_i-V_i(x)\ge(x_i-c)(d-x_i)>2(x_i-c).
+\]
+Summing over these coordinates gives $\sum_i(x_i-c)_+\le r/2$. For $z_i>0$ we have $m_i=x_i-a_i h/2<c$ since $a_i>1/4>r/h$. For $z_i<0$ the inequality $m_i<c$ follows from $p_i\le c$. In particular each $m_i<c<0.382$. All terminating decimals below denote exact rational numbers.
+
+\paragraph{The two largest coordinates.}
+Let $t=m_i$ be largest, and let $s$ be the second largest. Decompose $z/h$ into unit transfers from the negative pair to the positive pair as in \eqref{transfer-form}. The weight of transfers incident to $i$ equals $a_i$. Their cut contributions are bounded by $t$ and all others by $s$. Applying the pair inequality to the positive cut gives
+\begin{equation}\label{eq:bad}
+    \frac38<\frac{h-r}{2h}\le a_i t+(1-a_i)s.
+\end{equation}
+In particular $t>3/8$ and $a_i<2/3$.
+
+If $h\le1/10$, take $j$ with $m_j=s$. The mixed pair of parents $i,j$ cannot output either of those types. Thus
+\[
+ x_i+x_j+2x_i x_j\le1+r,\qquad p_i+p_j+2p_i p_j\le1.
+\]
+Averaging yields
+\[
+ t+s+2ts\le1+\frac r2-\frac{z_i z_j}2
+      \le 1+\frac h8+\frac{h^2}2\le1.0175 .
+\]
+But \eqref{eq:bad} forces $2t+s>9/8$. Substituting $s=9/8-2t$ in $t+s+2ts$ gives a decreasing function of $t$ on $[3/8,0.382]$, whose minimum there is
+\[
+    0.382+0.361+2(0.382)(0.361)=1.018804 .
+\]
+This contradicts the preceding upper bound.
+
+If $h>1/10$, every negative coordinate of $z$ has midpoint at most $c-h/8<0.3695$. Thus $z_i>0$. Now
+\[
+ a_i=\frac{2(x_i-t)}h\le\frac{2(c-t)}h+\frac rh
+ <20(0.382-0.375)+\frac14=0.39 .
+\]
+For the other positive index $k$ we have
+\[
+ t+m_k=x_i+x_k-h/2\le 2c+r/2-h/2 <0.764-3h/8 .
+\]
+It follows that $m_k<0.3515$ and $s<0.3695$. Hence the right side of \eqref{eq:bad} is at most
+\[
+   0.39(0.382)+0.61(0.3695)=0.374375<3/8,
+\]
+also impossible. \done
+
+
+\section{Rational approximation with a fixed denominator}\label{s:algorithm}
+A quadratic update can square the denominator at every step. A grid of controlled size suffices if the rounding stays inside the invariant cap. The test for stopping will use the exact residual, so each returned point can be checked separately from the iteration.
+
+\subsection{Rounding inside the cap}
+Fix a positive integer $N$ divisible by five. For $y\in\Delta$ let $Q_N(y)$ be the vector obtained by rounding the numbers $Ny_i$ down, assigning the remaining units to the largest fractional parts, and dividing the four counts by $N$. Break ties in increasing index order.
+
+\begin{lemma}\label{l:round}
+For $y\in K_{2/5}$, $Q_N(y)\in K_{2/5}$ and $\norm{Q_N(y)-y}\le 2/N$.
+\end{lemma}
+\pf
+Write $f_i=Ny_i-\lfloor Ny_i\rfloor$. Then $j=\sum_i f_i$ is the integer number of units left. When $j>0$ more than $j$ remainders are positive, since each is less than one. Hence each rounded count is a floor or a ceiling of its input, bounded by the integer $2N/5$. The counts sum to $N$. Let $S$ index the $j$ largest remainders. Their sum is at least $j^2/4$ because their average is at least the overall average. The case $j=0$ is exact. Otherwise
+\[
+  N\norm{Q_N(y)-y}
+    = 2\left(j-\sum_{i\in S}f_i\right)
+    \le 2j(1-j/4)\le2 .
+\]
+Equality occurs when all four remainders are $1/2$, for example at the uniform point with $N=10$. \done
+
+\begin{figure}[htbp]
+\centering
+\small
+\[
+ \begin{array}{c|rrrr|r}
+   \mathrm{Type}& 1&2&3&4&\mathrm{Sum}\\ \hline
+   20y& 7.1&5.8&4.8&2.3&20\\
+   \mathrm{Floors}&7&5&4&2&18\\
+   \mathrm{Remainders}&0.1&\boxed{0.8}&\boxed{0.8}&0.3&2\\ \hline
+   20Q_{20}(y)&7&6&5&2&20
+ \end{array}
+\]
+\figtext{3}{A rounding step with $N=20$. Each boxed remainder receives one unit. The counts add to 20 and none exceeds 8. The exact distance moved is $0.8/20$.}
+\end{figure}
+
+\subsection{The stopping guarantee}
+\begin{theorem}\label{t:integer}
+For rational admissible $P$ and rational $\varepsilon>0$, define
+\begin{equation}\label{eq:grid}
+ N=20\max(1,\lceil30/\varepsilon\rceil),\qquad
+ k=\min\{j\in\mathbb Z_{\ge0}:2^j\ge48/\varepsilon\}.
+\end{equation}
+Start at $x_0=(1/4,1/4,1/4,1/4)$ and set $x_{n+1}=Q_N(T_{2/5}x_n)$. The stopping test
+\[
+                      4\norm{V(x_n)-x_n}\le\varepsilon
+\]
+succeeds by $n=9k$ and certifies $\norm{x_n-p}\le\varepsilon$. In fixed dimension four, the bit complexity is polynomial in the binary input length.
+\end{theorem}
+\pf
+The initial point belongs to the grid and all iterates stay in the cap. With $L=23/25$ and $d_n=\norm{x_n-p}$, Lemma~\ref{l:round} gives
+\[
+ d_{n+1}\le Ld_n+2/N,\qquad d_n\le 2L^n+25/N.
+\]
+Since $2\cdot23^9\le25^9$, we have $2L^{9k}\le\varepsilon/24$, and also $25/N\le\varepsilon/24$. By \eqref{polar} and column stochasticity, $\norm{V(x_n)-x_n}\le 3d_n$. Hence $4\norm{V(x_{9k})-x_{9k}}\le\varepsilon$. Theorem~\ref{t:global} justifies every successful test, even one applied to an independently supplied candidate outside the cap.
+
+For the bit count take a common denominator $D$ of the coefficients and put $C_{ij,r}=DP_{ij,r}$. Write the current point as $x=n/N$ with integer vector $n$. For each type $r$ compute
+\[
+ S_r=\sum_{i\le j}(2-\one_{\{i=j\}})C_{ij,r} n_i n_j .
+\]
+Then $V_r(x)=S_r/(DN^2)$. The four divisions for the next counts and the certificate at the current point use
+\begin{equation}\label{eq:integer}
+ N(T_{2/5}x)_r=\frac{3DNn_r+2S_r}{5DN},\qquad
+ 4\norm{x-V(x)}=\frac{4\sum_r|DN n_r-S_r|}{DN^2}.
+\end{equation}
+Use integer division with remainder and compare the certificate by cross multiplication. A product of all input denominators suffices for $D$. Its bit length is at most the sum of theirs, and each $S_r$ is at most $DN^2$. Both $\log N$ and $k$ are $O(1+\max(0,\log(1/\varepsilon)))$. There are a fixed number of integer operations per update on integers of polynomial bit length. \done
+
+\subsection{Examples and independent checks}\label{s:examples}
+Three rules illustrate the stopping test. For the first, every parent pair avoiding type 1 produces type 1, and every other pair chooses uniformly among its allowed outputs. The first coordinate of $p$ equals $c$. For the second, choose uniformly among the allowed types in $\{1,2,3\}$. Its fixed point is $(1/3,1/3,1/3,0)$ by direct substitution. For the third, give each allowed type $r$ weight $r$ and normalize the row. The examples use the one-based mathematical indexing of \eqref{map}.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrrrc@{}}
+\hline
+Rule & $\varepsilon$ & Updates & $9k$ & Certified error below\\\hline
+Cap attained & $10^{-8}$ & 9 & 297 & $1.80\cdot10^{-9}$\\
+Boundary & $7\cdot10^{-6}$ & 25 & 207 & $5.70\cdot10^{-6}$\\
+Unequal weights & $10^{-8}$ & 24 & 297 & $5.92\cdot10^{-9}$\\\hline
+\end{tabular}
+\end{center}
+
+The last column rounds the certificates upward. In the boundary example the fourth count is $61$ with $N=85\,714\,300$ and the other three counts are equal. The actual error is $122/N$. The file \texttt{example\_results.json} gives every row and the rational output of \eqref{eq:integer}.
+
+There are $3^4 2^6=5\,184$ deterministic rules and twelve vertices of $K_{2/5}$, the permutations of $(2,2,1,0)/5$. Indeed two coordinates strictly between the bounds would permit a nonzero two-sided transfer. The largest column variation in \eqref{cut} over the $62\,208$ combinations is $23/25$. Since the matrix is affine in either input with the other fixed and the norm is convex, the vertex test also gives a finite check of the upper bound at this step size.
+
+For the residual estimate, \texttt{check\_grid.py} uses all $\binom{15}{3}=455$ points of denominator 12, allowing nonreduced coordinates. For each rule it takes a reference point $y\in K_{2/5}$ and recomputes its enclosure from \eqref{local}. For each grid point $x$ with nonzero residual the integer check is
+\[
+   \norm{x-y}+5\norm{V(y)-y}\le4\norm{V(x)-x}.
+\]
+Of $2\,358\,720$ pairs, $264$ have zero residual and are fixed by direct evaluation. All remaining pairs satisfy the displayed inequality. These finite comparisons use the local factor five independently of Theorem~\ref{t:global}.
+
+
+\section{Sensitivity to the coefficients}\label{s:stability}
+Let $\mathcal P$ be the polytope defined by \eqref{coef}. Its affine hull is given by the same equalities, with the sign restrictions removed. Its dimension is $4\cdot2+6=14$, since each repeated-parent row has three possible outputs and each mixed row has two. Use the full row distance
+\[
+  \eta(P,Q)=\max_{i,j}\sum_k|P_{ij,k}-Q_{ij,k}|.
+\]
+When the rule varies write $V_P$ for the map and $p(P)$ for its fixed point.
+
+\begin{proposition}\label{p:analytic}
+At $p=p(P)$ put $J=DV_P(p)=2A(p)$. Then
+\[
+   \op{(I-J|_E)^{-1}}\le 4,\qquad \det(I-J|_E)>0 .
+\]
+The map $p$ extends real analytically to a neighborhood of each $P$ in the affine hull, with values in $\{x:\sum_i x_i=1\}$. For an affine tangent direction $H$,
+\begin{equation}\label{eq:diff}
+  Dp(P)[H]=(I-J|_E)^{-1}V_H(p),\qquad
+  V_H(p)_k=\sum_{i,j} H_{ij,k}p_i p_j .
+\end{equation}
+\end{proposition}
+\pf
+By the coordinate cap at least three entries of $p$ are positive. For every $v\in E$, either $p+tv$ or $p-tv$ belongs to $\Delta$ for all sufficiently small $t>0$. Use that sign in Theorem~\ref{t:global}, divide by $t$, and pass to the limit. This gives $\norm v\le4\norm{(I-J)v}$ on all of $E$, including at boundary fixed points. The linear map is therefore invertible there.
+
+Let $M=(1-c)I+cJ$. The column estimate in Theorem~\ref{t:contract} at $m=p$ gives $\op{M|_E}<1$. Thus the determinant of $I-uM|_E$ never vanishes for $0\le u\le1$. It starts at one, and $I-M=c(I-J)$, proving the sign.
+
+On the affine parameter and state spaces, $(P,x)\mapsto x-V_P(x)$ is polynomial with values in $E$. The analytic implicit function theorem gives a local branch, and differentiation gives \eqref{eq:diff}. For nearby admissible coefficients, this branch agrees with the fixed point. Indeed, by compactness any convergent subsequence of fixed points for $P_n\to P$ has limit $p(P)$ by uniqueness. The extension outside $\mathcal P$ can have negative entries. \done
+
+A direct comparison using Theorem~\ref{t:global} gives $\norm{p(P)-p(Q)}\le4\eta(P,Q)$. Two mixed rows have a prescribed total output on a given pair. Keeping these rows out of the perturbation estimate improves the constant.
+
+\begin{theorem}\label{t:sense}
+For any two admissible rules $P,Q$,
+\[
+   \norm{p(P)-p(Q)}\le
+        \min\{2,(48-20\sqrt5)\eta(P,Q)\}.
+\]
+\end{theorem}
+\pf
+Set $H=Q-P$, $\eta=\eta(P,Q)$ and consider any point of the segment between $P$ and $Q$. At this point use $p$ for the fixed point, $J$ for the derivative in the state variable, and $z$ for the derivative of the fixed point along $H$. Put $w=V_H(p)$. By \eqref{eq:diff},
+\[
+        z=Jz+w,\qquad \norm w\le\eta,\qquad
+        |\one_G^{\top}w|\le\eta/2
+\]
+for every $G$, since each row of $H$ has sum zero. Write
+\[
+  B=4\big(1-2c(1-2c)\big)=48-20\sqrt5>3 .
+\]
+Suppose $\norm z>B\eta$ and put $h=\norm z/2$. A singleton sign would imply $h\le\eta/2$, since the diagonal of $J$ is zero and its other entries are nonnegative. Thus the signs split into two pairs $G,H'$ with $G$ positive.
+
+We first bound $\one_G^{\top}Jz$. If $\max_i p_i\le 3/8$, \eqref{pair} and \eqref{transfer-form} give at most $3h/4$. Otherwise take $t=p_i=\max_j p_j>3/8$, and write $a=|z_i|/h$. As in Theorem~\ref{t:global}, only the other coordinate of the same sign can help $i$, so
+\[
+ a\le\frac{\eta}{2h}+2(1-t)(1-a)
+   <\frac13+\frac54(1-a).
+\]
+In particular $a<19/27$. For each $j\ne i$, $t+p_j+2tp_j\le1$ by the two-parent exclusion. Hence $p_j\le(1-t)/(1+2t)\le5/14$. Since $t\le c<0.382$, the weighted average of the maxima in \eqref{pair} is at most
+\[
+         (19/27)(0.382)+(8/27)(5/14)<3/8 .
+\]
+Thus again $\one_G^{\top}Jz\le3h/4$.
+
+Write $G=\{i,k\}$ and $H'=\{j,\ell\}$. Every admissible rule assigns total output zero to $G$ in row $(i,k)$ and one in row $(j,\ell)$. The corresponding row differences give zero on this cut. Therefore
+\[
+  h\le \tfrac34 h+\tfrac{\eta}{2}
+               \big(1-2p_i p_k-2p_jp_\ell\big).
+\]
+From $(c-p_i)(c-p_k)+(c-p_j)(c-p_\ell)\ge0$ we obtain $p_i p_k+p_jp_\ell\ge c(1-2c)$. It follows that $2h\le B\eta$, a contradiction. Integrate this uniform derivative bound along the segment and use the diameter of $\Delta$. \done
+
+
+\section{The associated differential equation}\label{s:flow}
+Let $\Phi_t(x)$ denote evolution from $x$ for $\dot x=V(x)-x$. Define
+\[
+   d=(3+\sqrt5)/2,\qquad a=1-2c=\sqrt5-2,\qquad
+   u(t)=\frac{c+dc e^{-\sqrt5t}}{1+c e^{-\sqrt5t}},\quad
+   b(t)=\frac{1+c}{1+c e^{-\sqrt5t}} .
+\]
+\begin{theorem}\label{t:flow}
+For any admissible $V$ the flow exists on $\Delta$ for all $t\ge0$. For $x,y\in\Delta$,
+\begin{align}
+  \norm{\Phi_t(x)-\Phi_t(y)}&\le b(t)^2 e^{-at}\norm{x-y},\label{eq:two}\\
+  \norm{\Phi_t(x)-p}&\le b(t)e^{-at}\norm{x-p}.\label{eq:one}
+\end{align}
+Every $K_q$ with $c\le q\le1$ is invariant. If $x,y\in K_q$, the factor in \eqref{eq:two} can be replaced by $e^{-(1-2q)t}$.
+\end{theorem}
+\pf
+The polynomial field is locally Lipschitz. In the integral equation
+\[
+ x(t)=e^{-t}x(0)+\int_0^t e^{-(t-s)} V(x(s))\,ds
+\]
+Picard iteration preserves nonnegativity. The mass $S=\sum_i x_i$ solves $S'=S^2-S$, hence stays at one, giving global existence by compactness. From \eqref{cap} we get $x_i'\le(x_i-c)(x_i-d)$. The scalar equation with initial value one has solution $u$. Scalar comparison gives $x_i(t)\le u(t)$ and invariance of each stated cap. In particular all trajectories enter $K_q$, $c<q<1$, by time
+\begin{equation}\label{eq:entry}
+         \frac{1}{\sqrt5}\log\frac{c(d-q)}{q-c}.
+\end{equation}
+
+For two trajectories let $z$ be their difference and $m$ their midpoint, so $z'=(2A(m)-I)z$. For $v=\max_i m_i$ and $0<h<1/3$, the cut bounds used in Theorem~\ref{t:contract} give
+\[
+ \op{((1-h)I+2hA(m))|_E}\le1+h(2v-1)
+\]
+because the other bounds are $2h$, $3h-1$ and $1-h$. This infinitesimal inequality holds even for $v\ge1/2$. The first-order expansion of $z(t+h)$ gives
+\[
+   D^+\norm{z(t)}\le (2v(t)-1)\norm{z(t)}
+\]
+for the upper right derivative. The norm is locally absolutely continuous, so the usual integrated differential inequality applies. In general $v(t)\le u(t)$. For comparison to the fixed point use $v(t)\le(u(t)+c)/2$. The identity
+\[
+           \int_0^t(u(s)-c)\,ds=\log b(t)
+\]
+then gives \eqref{eq:two} and \eqref{eq:one}. For starts in $K_q$ use $v(t)\le q$. \done
+
+Since $1\le b(t)\le1+c$, the fixed point is globally exponentially stable. The entrance time \eqref{eq:entry} is attained for the rule giving type 1 whenever possible, started at $e_1$. Its first coordinate solves the scalar equation with equality.
+
+\begin{figure}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}crp{147pt}r@{}}
+$t$ & $u(t)$ & Excess over $c$ & $b(t)$\\\hline
+0 &1.0000& \segbar{140}& 1.0000\\
+0.25 &0.7828&\segbar{90.794}&1.1342\\
+0.5 &0.6302&\segbar{56.230}&1.2286\\
+1 &0.4697&\segbar{19.867}&1.3278\\
+2 &0.3917&\segbar{2.200}&1.3760\\
+$\infty$ &0.3820& &1.3820
+\end{tabular}
+\figtext{4}{The sharp coordinate bound for the flow. Each bar has length proportional to $u(t)-c$. The excess integrates to $\log(1+c)$ on the positive half-line, giving the finite prefactor in \eqref{eq:one}. Entries use the displayed scalar solution and are rounded to four decimals.}
+\end{figure}
+
+
+\section{Open problems}\label{s:questions}
+\paragraph{The residual constant.}
+What is the smallest $C$ such that $\norm{x-p}\le C\norm{x-V(x)}$ for every rule and every $x\in\Delta$? Theorem~\ref{t:global} bounds the cut using only the two largest midpoint coordinates. This loses the distribution of the transfers across the remaining coordinates. Equality in a single transfer bound need not be compatible with $V(p)=p$.
+
+\paragraph{Many updates of one rule.}
+For $T=T_{2/5}$ determine
+\[
+  \sup_P\limsup_{n\to\infty}
+      \big(\operatorname{Lip}_1(T^n|_{K_{2/5}})\big)^{1/n}.
+\]
+Here $\operatorname{Lip}_1$ denotes the best Lipschitz constant in $\ell^1$. The extremal transfer in Theorem~\ref{t:contract} uses a midpoint close to the boundary of the cap. Repeating that calculation ignores the motion of the midpoint under the same rule.
+
+\paragraph{Larger averaging steps.}
+For which $\lambda\in(0,1)$ does every four-type rule give convergence of $T_\lambda^n x$ from every initial point? Direct comparison to the fixed point gives convergence for $\lambda<1/(2-c^2)$ by Theorem~\ref{t:larger}. At that threshold the bound on cuts with both indices on the same side reaches one. It treats the entries of $A(x)$ and $A(p)$ separately even though both come from one rule.
+
+\paragraph{Optimal sensitivity.}
+What is the largest directional derivative of the fixed point in the row norm of Section~\ref{s:stability} over all admissible segments? The estimate there uses the largest row change to bound each free row separately. At a fixed point the weights of those rows satisfy four coupled quadratic equations.
+
+\paragraph{The fastest uniform exponential rate.}
+Determine the supremum of $\gamma$ for which some finite $C$, independent of the rule, satisfies $\norm{\Phi_t(x)-p}\le C e^{-\gamma t}\norm{x-p}$ for all $t\ge0$. The scalar comparison in Section~\ref{s:flow} is attained in one coordinate. It gives no simultaneous equality condition for the evolving difference vector in the cut estimate.
+
+\clearpage
+\section*{Acknowledgments and funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+The mathematics, computations and writing were produced with AI systems in the author's Math Brain research project. The September 2026 development used OpenAI Codex with GPT-6 Astra for the averaging argument, the perturbation and flow estimates, and the first rational solver. Separate AI analyses checked the transfer and contraction arguments. The account of the earlier uniqueness result and its Lean verification is in \cite{Sh}. In December 2026, OpenAI Codex with GPT-6 developed the one-step sharpness example, the global residual bound, the sensitivity estimate in Theorem~\ref{t:sense}, the smaller grid and the additional exact tests, and prepared the present text. The general estimates here have no formal proof-assistant verification or human referee report.
+
+The original three-type theorem is due to Zhamilov and Rozikov~\cite{ZR}, the extension problem to Ganikhodzhaev and Rozikov~\cite{GR}, the symmetric-family results to Jamilov~\cite{Jam}, and the full-simplex tensor coefficient results to Fasino and Tudisco~\cite{FT}. The four-type uniqueness argument and pair inequality are from \cite{Sh}. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+\section*{Data and code availability}
+The \LaTeX{} source, solver, example output and checks are available in the
+\href{https://github.com/yspennstate/four-type-quadratic-fixed-point-iteration}{public repository for the four-type iteration}. All numerical inputs are defined in Sections~\ref{s:cycle} and~\ref{s:examples}. The code uses the Python standard library.
+
+\clearpage
+\begingroup
+\small
+\raggedright
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{FT} D.~Fasino and F.~Tudisco,
+\emph{Ergodicity coefficients for higher-order stochastic processes},
+\href{https://arxiv.org/abs/1907.04841v3}{arXiv:1907.04841v3} (2020).
+\href{https://doi.org/10.1137/19M1285214}{doi:10.1137/19M1285214}.
+
+\bibitem{GR} R.~N.~Ganikhodzhaev and U.~A.~Rozikov,
+\emph{Quadratic stochastic operators: results and open problems},
+\href{https://arxiv.org/abs/0902.4207}{arXiv:0902.4207} (2009).
+
+\bibitem{Jam} U.~U.~Jamilov,
+\emph{On symmetric strictly non-Volterra quadratic stochastic operators},
+Discontinuity, Nonlinearity, and Complexity \textbf{5} (2016), no.~3, 263--283.
+\href{https://doi.org/10.5890/DNC.2016.09.006}{doi:10.5890/DNC.2016.09.006}.
+
+\bibitem{Sh} Y.~Shmalo,
+\emph{Fixed points of strictly non-Volterra quadratic stochastic operators in four or more types},
+preprint (2026). \href{https://doi.org/10.5281/zenodo.23329731}{doi:10.5281/zenodo.23329731}.
+
+\bibitem{ZR} U.~U.~Zhamilov and U.~A.~Rozikov,
+\emph{The dynamics of strictly non-Volterra quadratic stochastic operators on the $2$-simplex},
+Sbornik: Mathematics \textbf{200} (2009), no.~9, 1339--1351.
+\href{https://doi.org/10.1070/SM2009v200n09ABEH004039}{doi:10.1070/SM2009v200n09ABEH004039}.
+\end{thebibliography}
+\endgroup
+\section*{Notation and definitions}\label{not-table}
+\noindent The last column links to the first definition in the main text. Type indices run from 1 to 4 in formulas and from 0 to 3 in the code.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lp{239pt}r@{}}
+\hline
+Symbol & Meaning & Definition\\ \hline
+$\norm z,\ e_i$ & Sum of absolute coordinates and the $i$th coordinate vector & \ats{s:start}{\S\ref*{s:start}}\\
+$\Delta$ & Probability vectors on four types &\ats{s:start}{\S\ref*{s:start}}\\
+$P_{ij,k}$ & Probability of output $k$ from parents $i,j$ &\ats{coef}{(\ref*{coef})}\\
+$V,\ p$ & Quadratic map and its unique fixed point &\ats{map}{(\ref*{map})}\\
+$T_\lambda$ & Averaged map $(1-\lambda)I+\lambda V$ &\ats{s:why}{\S\ref*{s:why}}\\
+$K_q,\ c$ & Coordinate cap $q$ and the fixed-point bound $(3-\sqrt5)/2$ &\ats{s:why}{\S\ref*{s:why}}\\
+$T$ & $T_{2/5}$, the rational update &\ats{s:cycle}{\S\ref*{s:cycle}}\\
+$E,\ \one_G$ & Zero-sum subspace and indicator of an output set &\ats{s:contract}{\S\ref*{s:contract}}\\
+$A(m)$ & Matrix with column $j$ equal to $\sum_b m_b P_{bj,\cdot}$ &\ats{s:contract}{\S\ref*{s:contract}}\\
+$m$ & Midpoint of two input distributions &\ats{polar}{(\ref*{polar})}\\
+$\theta_{ij}$ & Weight of a transfer from $j$ to $i$ &\ats{transfer-form}{(\ref*{transfer-form})}\\
+$\op{B|_E}$ & Operator norm on $E$ induced by $\ell^1$ &\ats{cut}{(\ref*{cut})}\\
+$L(q,\lambda)$ & Sharp uniform factor on $K_q$ &\ats{t:contract}{Theorem~\ref*{t:contract}}\\
+$\lambda_0$ & Sufficient threshold $1/(2-c^2)$ for convergence &\ats{t:larger}{Theorem~\ref*{t:larger}}\\
+$h,\ r$ & Half the error and half the residual in $\ell^1$ &\ats{t:global}{Theorem~\ref*{t:global}}\\
+$N,\ Q_N$ & Grid denominator and rounding map &\ats{s:algorithm}{\S\ref*{s:algorithm}}\\
+$k$ & Integer defining the stopping horizon $9k$ &\ats{eq:grid}{(\ref*{eq:grid})}\\
+$D,\ S_r$ & Coefficient denominator and integer output numerator &\ats{t:integer}{Theorem~\ref*{t:integer}}\\
+$\mathcal P,\ \eta$ & Coefficient polytope and maximum row $\ell^1$ distance &\ats{s:stability}{\S\ref*{s:stability}}\\
+$J,\ H$ & Derivative $2A(p)$ and a coefficient direction &\ats{p:analytic}{Proposition~\ref*{p:analytic}}\\
+$\Phi_t$ & Solution map for $\dot x=V(x)-x$ &\ats{s:flow}{\S\ref*{s:flow}}\\
+$u(t),\ b(t)$ & Scalar upper bound and prefactor in the flow estimate &\ats{s:flow}{\S\ref*{s:flow}}\\ \hline
+\end{tabular}
+\end{center}
+\end{document}
