@@ -1,5 +1,7 @@
 # Averaging and error bounds for four-type strictly non-Volterra quadratic stochastic operators
 
+Zenodo: [doi:10.5281/zenodo.25627154](https://doi.org/10.5281/zenodo.25627154) (all versions).
+
 **Yitzchak Shmalo** · 18 December 2026 · Research preprint
 
 [Read the paper](Averaging.pdf) · [LaTeX source](Averaging.tex) · [Exact solver](code/qso_exact_solver.py) · [Example output](code/example_results.json)
